@@ -46,7 +46,13 @@ export class WeatherChartController {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { y: { ticks: { callback: (value) => `${value}\u00b0` } } },
+        scales: {
+          y: {
+            min: chartData.min,
+            max: chartData.max,
+            ticks: { callback: (value) => `${value}\u00b0` },
+          },
+        },
       },
     });
   }

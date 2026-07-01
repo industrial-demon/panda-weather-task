@@ -24,8 +24,8 @@ export class WeatherChartView {
     const values = chartData.values;
     if (values.length < 2) return;
 
-    const min = Math.min(...values) - 2;
-    const max = Math.max(...values) + 2;
+    const min = chartData.min;
+    const max = chartData.max;
     const range = max - min || 1;
     const innerWidth = width - padding * 2;
     const innerHeight = height - padding * 2;
