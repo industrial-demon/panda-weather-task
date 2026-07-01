@@ -2,6 +2,7 @@ export const API_KEY = "0ae751b1fa8b9ff36bfab04c3c9487f4";
 export const WEATHER_BASE_URL = "https://api.openweathermap.org/data/2.5";
 export const GEO_BASE_URL = "https://api.openweathermap.org/geo/1.0";
 export const IP_LOCATION_URL = "https://ipapi.co/json/";
+export const MAX_BROWSER_LOCATION_ACCURACY_METERS = 25000;
 
 export class WeatherApi {
   constructor({
@@ -73,8 +74,9 @@ export class WeatherApi {
         (position) => {
           const lat = Number(position.coords.latitude);
           const lon = Number(position.coords.longitude);
+          const accuracy = Number(position.coords.accuracy);
 
-          if (!this.isValidCoords(lat, lon)) {
+          if (!this.isValidCoords(lat, lon) || !this.isUsefulBrowserAccuracy(accuracy)) {
             resolve(null);
             return;
           }
@@ -85,6 +87,7 @@ export class WeatherApi {
             country: "",
             lat,
             lon,
+            accuracy,
             isCurrentLocation: true,
             source: "browser",
           });
@@ -119,6 +122,10 @@ export class WeatherApi {
 
   isValidCoords(lat, lon) {
     return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  }
+
+  isUsefulBrowserAccuracy(accuracy) {
+    return !Number.isFinite(accuracy) || accuracy <= MAX_BROWSER_LOCATION_ACCURACY_METERS;
   }
 
   async fetchIpLocation() {

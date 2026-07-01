@@ -1,11 +1,11 @@
-import { formatCity } from "../../utils/index.js";
+import { debounce, formatCity } from "../../utils/index.js";
 
 export class CitySearchView {
   constructor(model) {
     this.model = model;
   }
 
-  render() {
+  render(actions) {
     const template = document.createElement("template");
     template.innerHTML = `
       <div class="search-shell">
@@ -13,7 +13,39 @@ export class CitySearchView {
         <div class="suggestions is-hidden"></div>
       </div>
     `;
-    return template.content.firstElementChild;
+    const element = template.content.firstElementChild;
+    this.bindEvents(element, actions);
+    return element;
+  }
+
+  bindEvents(element, actions) {
+    const search = debounce((query) => actions.onSearch(query));
+
+    element.addEventListener("input", (event) => {
+      if (!event.target.matches(".search-input")) return;
+
+      const query = event.target.value.trim();
+      if (query.length < 2) {
+        this.hideSuggestions(element);
+        return;
+      }
+
+      search(query);
+    });
+
+    element.addEventListener("click", (event) => {
+      const suggestion = event.target.closest("[data-city]");
+      if (!suggestion) return;
+
+      actions.onCitySelect({
+        ...JSON.parse(decodeURIComponent(suggestion.dataset.city)),
+        source: "manual",
+      });
+    });
+  }
+
+  hideSuggestions(root) {
+    root.querySelector(".suggestions")?.classList.add("is-hidden");
   }
 
   renderSuggestions(root, cities) {

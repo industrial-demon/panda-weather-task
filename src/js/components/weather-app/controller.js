@@ -31,30 +31,23 @@ export class WeatherAppController {
   async loadInitialWeather() {
     const firstBlock = this.model.blocks[0];
 
-    if (this.model.shouldRefreshFirstBlockLocation(firstBlock)) {
-      await this.loadDefaultCity(firstBlock);
+    if (await this.loadBrowserCity(firstBlock)) {
       await this.reloadBlocks(this.model.blocks.slice(1));
       await this.reloadBlocks(this.model.favorites);
       return;
     }
 
-    if (this.model.blocks.some((block) => block.city)) {
-      await this.reloadBlocks(this.model.blocks);
-      await this.reloadBlocks(this.model.favorites);
-      return;
-    }
-
-    await this.loadDefaultCity(firstBlock);
+    await this.loadFallbackCity(firstBlock);
+    await this.reloadBlocks(this.model.blocks.slice(1));
+    await this.reloadBlocks(this.model.favorites);
   }
 
-  async loadDefaultCity(block) {
+  async loadBrowserCity(block) {
     const location = await this.api.getLocationFromBrowser();
-    if (location) {
-      await this.loadCityIntoBlock(block, location);
-      return;
-    }
+    if (!location) return false;
 
-    await this.loadFallbackCity(block);
+    await this.loadCityIntoBlock(block, location);
+    return true;
   }
 
   async loadFallbackCity(block) {

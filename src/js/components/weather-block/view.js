@@ -5,7 +5,7 @@ export class WeatherBlockView {
     this.model = model;
   }
 
-  render() {
+  render(actions) {
     const template = document.createElement("template");
     template.innerHTML = `
       <article class="weather-block" data-block-id="${this.model.block.id}">
@@ -23,7 +23,21 @@ export class WeatherBlockView {
         ${this.contentMarkup()}
       </article>
     `;
-    return template.content.firstElementChild;
+    const element = template.content.firstElementChild;
+    this.bindEvents(element, actions);
+    return element;
+  }
+
+  bindEvents(element, actions) {
+    element.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const { action, mode } = button.dataset;
+      if (action === "mode") actions.onModeChange(mode);
+      if (action === "remove-favorite") actions.onFavoriteRemove();
+      if (action === "remove") actions.onRemoveRequest();
+    });
   }
 
   headerMarkup() {

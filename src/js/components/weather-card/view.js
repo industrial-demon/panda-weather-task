@@ -5,7 +5,7 @@ export class WeatherCardView {
     this.model = model;
   }
 
-  render() {
+  render(actions) {
     const weather = this.model.block.weather;
     const description = weather.weather?.[0]?.description || "";
     const dailyForecast = this.model.getDailyForecast();
@@ -32,7 +32,16 @@ export class WeatherCardView {
         </div>
       </div>
     `;
-    return template.content.firstElementChild;
+    const element = template.content.firstElementChild;
+    this.bindEvents(element, actions);
+    return element;
+  }
+
+  bindEvents(element, actions) {
+    element.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-action='favorite']")) return;
+      actions.onFavoriteToggle();
+    });
   }
 
   favoriteButton() {

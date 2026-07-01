@@ -9,15 +9,9 @@ export class WeatherCardController {
   }
 
   render() {
-    this.element = this.view.render();
-    this.bindEvents();
-    return this.element;
-  }
-
-  bindEvents() {
-    this.element.addEventListener("click", (event) => {
-      if (!event.target.closest("[data-action='favorite']")) return;
-      this.actions.onFavoriteToggle();
+    this.element = this.view.render({
+      onFavoriteToggle: () => this.actions.onFavoriteToggle(),
     });
+    return this.element;
   }
 }

@@ -13,22 +13,9 @@ export class WeatherBlockController {
 
   render() {
     this.view = new WeatherBlockView(this.model);
-    this.element = this.view.render();
-    this.bindEvents();
+    this.element = this.view.render(this.actions);
     this.renderChildren();
     return this.element;
-  }
-
-  bindEvents() {
-    this.element.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-action]");
-      if (!button) return;
-
-      const { action, mode } = button.dataset;
-      if (action === "mode") this.actions.onModeChange(mode);
-      if (action === "remove-favorite") this.actions.onFavoriteRemove();
-      if (action === "remove") this.actions.onRemoveRequest();
-    });
   }
 
   renderChildren() {

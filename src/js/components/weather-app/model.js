@@ -88,11 +88,6 @@ export class WeatherAppModel {
     };
   }
 
-  shouldRefreshFirstBlockLocation(block) {
-    if (!block?.city) return false;
-    return block.city.isCurrentLocation || block.city.source !== "manual";
-  }
-
   toggleFavorite(id) {
     const block = this.findBlock(id);
     if (!block?.city) return { ok: false };
